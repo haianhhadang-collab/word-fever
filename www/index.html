@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0e3b2e">
+<title>Word Fever – Ghép chữ tiếng Anh</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="deco"></div>
+
+<div id="app">
+  <!-- Màn chính -->
+  <section id="scrTitle" class="screen on">
+    <div class="logo">
+      <div class="logo-tiles"></div>
+      <div class="logo-sub">ghép chữ tiếng Anh · 2–4 người</div>
+    </div>
+    <div class="title-btns">
+      <button class="b big blue" id="tNew">CHƠI</button>
+      <button class="b big orange hide" id="tCont">TIẾP TỤC</button>
+      <button class="b big red" id="tRules">LUẬT CHƠI</button>
+      <button class="b big green" id="tSound">ÂM THANH</button>
+    </div>
+    <div class="ver">v1.0</div>
+  </section>
+
+  <!-- Thiết lập ván -->
+  <section id="scrSetup" class="screen">
+    <div class="panel setup">
+      <div class="setup-col">
+        <div class="ptitle red">NGƯỜI CHƠI</div>
+        <div id="seats"></div>
+        <div class="ptitle blue">TÙY CHỌN</div>
+        <div id="opts"></div>
+      </div>
+      <div class="setup-col">
+        <div class="ptitle orange">BẢN ĐỒ</div>
+        <div id="shapes"></div>
+        <div class="steppers">
+          <div class="stepper" id="stSize"></div>
+          <div class="stepper" id="stTheme"></div>
+        </div>
+        <div class="preview-box">
+          <canvas id="preview"></canvas>
+          <div id="previewInfo"></div>
+        </div>
+      </div>
+      <div class="setup-foot">
+        <button class="b orange" id="sBack">◀ QUAY LẠI</button>
+        <button class="b big blue" id="sStart">BẮT ĐẦU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Màn chơi -->
+  <section id="scrGame" class="screen">
+    <aside id="side">
+      <div class="blk turn" id="turnBox"><div id="turnName">—</div><div id="turnSub"></div><div id="timerBar"><i></i></div></div>
+      <div class="blk info" id="mapBox">
+        <div class="map-ic"><canvas id="miniMap"></canvas></div>
+        <div><div id="mapName"></div><div id="mapSub"></div></div>
+      </div>
+      <div class="blk hand" id="handBox">
+        <div id="handName">Đặt chữ lên bàn</div>
+        <div class="cm"><div class="chips" id="chips">0</div><b>×</b><div class="mult" id="mult">0</div></div>
+        <div id="handExtra"></div>
+        <div class="hand-total"><span>Điểm lượt</span><b id="handTotal">0</b></div>
+      </div>
+      <div class="blk players" id="playersBox"></div>
+      <div class="side-btns">
+        <button class="b orange" id="gHint">GỢI Ý</button>
+        <button class="b red" id="gMenu">TÙY CHỌN</button>
+      </div>
+    </aside>
+    <main id="stage">
+      <div id="boardWrap"><div id="board"></div><div id="ghostLayer"></div></div>
+      <div id="tray">
+        <div id="rackWrap">
+          <div id="rack"></div>
+          <div id="rackCover" class="hide"><span id="coverText"></span></div>
+        </div>
+        <div id="actions">
+          <button class="b blue act" id="aPlay">CHƠI TỪ</button>
+          <div class="act-mid">
+            <div class="mini-lbl">Giá chữ</div>
+            <div class="mini-row"><button class="b orange sm" id="aShuffle">Trộn</button><button class="b orange sm" id="aRecall">Thu về</button></div>
+          </div>
+          <button class="b red act" id="aSwap">ĐỔI CHỮ</button>
+          <button class="b grey act" id="aPass">BỎ LƯỢT</button>
+        </div>
+        <div id="bagPile"><div class="bag-card"></div><div class="bag-card"></div><div class="bag-card top">?</div><div id="bagCount">0</div></div>
+      </div>
+    </main>
+    <aside id="logBox">
+      <div class="ptitle green small">NHẬT KÝ</div>
+      <div id="log"></div>
+    </aside>
+  </section>
+</div>
+
+<!-- Lớp phủ -->
+<div id="toast"></div>
+<div id="banner"><div class="ban-tag"></div><div class="ban-word"></div><div class="ban-mean"></div><div class="ban-score"></div></div>
+<div id="modal" class="hide"><div class="panel modal-panel"><div id="modalBody"></div></div></div>
+<canvas id="fx"></canvas>
+<div class="crt"></div>
+
+<script src="compat.js"></script>
+<script src="boards.js"></script>
+<script src="dict.js"></script>
+<script src="vocab.js"></script>
+<script src="lexicon.js"></script>
+<script src="rules.js"></script>
+<script src="ai.js"></script>
+<script src="fx.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

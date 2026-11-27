@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Biểu tượng Word Fever: hai quân chữ nghiêng (W đỏ, F xanh) trên nền xanh ngọc, có tia lửa vàng. Tự vẽ. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- quầng sáng -->
+    <path android:fillColor="#33FFB84A" android:pathData="M54,54m-34,0a34,34 0,1 1,68 0a34,34 0,1 1,-68 0" />
+    <!-- quân F (sau, nghiêng phải) -->
+    <group android:rotation="10" android:pivotX="64" android:pivotY="56">
+        <path android:fillColor="#0B2A4A" android:pathData="M52,36h26a4,4 0,0 1,4,4v30a4,4 0,0 1,-4,4h-26a4,4 0,0 1,-4,-4v-30a4,4 0,0 1,4,-4z" />
+        <path android:fillColor="#2F8BE6" android:pathData="M52,33h26a4,4 0,0 1,4,4v30a4,4 0,0 1,-4,4h-26a4,4 0,0 1,-4,-4v-30a4,4 0,0 1,4,-4z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M58,41h15v5h-10v5h8v5h-8v9h-5z" />
+    </group>
+    <!-- quân W (trước, nghiêng trái) -->
+    <group android:rotation="-9" android:pivotX="44" android:pivotY="58">
+        <path android:fillColor="#5A1016" android:pathData="M30,40h28a4,4 0,0 1,4,4v30a4,4 0,0 1,-4,4h-28a4,4 0,0 1,-4,-4v-30a4,4 0,0 1,4,-4z" />
+        <path android:fillColor="#E8413F" android:pathData="M30,37h28a4,4 0,0 1,4,4v30a4,4 0,0 1,-4,4h-28a4,4 0,0 1,-4,-4v-30a4,4 0,0 1,4,-4z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M32,45h5l3,15l4,-12h4l4,12l3,-15h5l-6,22h-4l-4,-12l-4,12h-4z" />
+    </group>
+    <!-- tia lửa -->
+    <path android:fillColor="#FFD54A" android:pathData="M76,22l2.5,6.5l6.5,2.5l-6.5,2.5l-2.5,6.5l-2.5,-6.5l-6.5,-2.5l6.5,-2.5z" />
+    <path android:fillColor="#FFB84A" android:pathData="M26,76l1.6,4l4,1.6l-4,1.6l-1.6,4l-1.6,-4l-4,-1.6l4,-1.6z" />
+</vector>
