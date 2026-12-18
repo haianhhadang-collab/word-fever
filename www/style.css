@@ -47,6 +47,7 @@ input { font: inherit; }
 .b:hover { filter: brightness(1.1); }
 .b:active, .b.press { transform: translateY(4px); box-shadow: 0 1px 0 var(--cd); }
 .b:disabled { filter: grayscale(1) brightness(.55); opacity: .75; cursor: default; transform: none; box-shadow: 0 5px 0 var(--cd); }
+#aPlay.khoa { filter: grayscale(1) brightness(.55); opacity: .75; }
 .b.blue { --c: var(--blue); --cd: var(--blue-d); }
 .b.red { --c: var(--red); --cd: var(--red-d); }
 .b.orange { --c: var(--orange); --cd: var(--orange-d); }

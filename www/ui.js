@@ -205,6 +205,7 @@
   let swapMode = false, swapSel = new Set();
   let cursor = null;       // ô con trỏ khi gõ phím: {r, c, dir}
   let busy = false, revealed = true, timerId = null, timeLeft = 0, passArm = 0;
+  let van = 0;             // số hiệu phiên ván: rời hoặc mở ván khác thì tăng, lượt cũ đang chạy dở tự dừng
   let cellEls = [];
   const cur = () => G.players[G.turn];
   const isHuman = p => p.type === "human";
@@ -212,6 +213,7 @@
   const pendAt = (r, c) => pending.find(x => x.r === r && x.c === c);
 
   function startGame(state) {
+    const v = ++van; huyKeo();
     G = state;
     pending = []; sel = null; swapMode = false; swapSel.clear(); cursor = null; busy = false;
     applyTheme(themeOf(G.cfg.theme));
@@ -223,6 +225,7 @@
     $("mapSub").textContent = sz.vi + " · " + themeOf(G.cfg.theme).vi;
     show("scrGame");
     requestAnimationFrame(() => {
+      if (v !== van) return;
       drawMask($("miniMap"), G.board, themeOf(G.cfg.theme), false, true);
       fit();
       maiCa("bat_dau", "");
@@ -357,9 +360,12 @@
     updateActions();
   }
   function updateActions() {
+    if (!G) return;
     const p = cur(), human = isHuman(p) && !busy && revealed;
     const an = pending.length ? R.analyze(G, pending) : null;
-    $("aPlay").disabled = !human || swapMode || !an || !an.ok;
+    // Từ chưa hợp lệ: nút chỉ mờ đi chứ vẫn bấm được, để doPlay báo lý do.
+    $("aPlay").disabled = !human || swapMode;
+    $("aPlay").classList.toggle("khoa", !an || !an.ok);
     $("aShuffle").disabled = !human; $("aRecall").disabled = !human || !pending.length;
     $("aSwap").disabled = !human || G.bag.length === 0 || (swapMode && !swapSel.size);
     $("aPass").disabled = !human;
@@ -426,14 +432,27 @@
   function stopTimer() { clearInterval(timerId); timerId = null; }
 
   async function doPlay() {
-    if (busy || !pending.length) return;
-    const an = R.analyze(G, pending);
+    if (!G || busy || swapMode) return;
+    if (!pending.length) { toast("Đặt chữ lên bàn trước đã nhé"); FX.sfx("err"); return; }
+    const an = R.analyze(G, pending), v = van;
     if (!an.ok) { toast(an.error || "Nước đi chưa hợp lệ"); FX.sfx("err"); FX.shake(4); if (isHuman(cur())) maiCa("sai", ""); return; }
     busy = true; stopTimer(); updateActions(); $("gHint").disabled = true;
     const p = cur(), placed = pending.slice();
-    await scoreAnim(an);
+    // Hiệu ứng lỗi thì bỏ qua, không được làm kẹt lượt chơi.
+    try { await scoreAnim(an); } catch (e) { console.error(e); }
+    if (v !== van) return;
     const end = R.commitPlay(G, placed, an);
     pending = [];
+    save();
+    try { await mungTu(an, p); } catch (e) { console.error(e); }
+    if (v !== van) return;
+    await sleep(P.fast ? 850 : 1700);
+    if (v !== van) return;
+    busy = false;
+    if (end) return results();
+    beginTurn();
+  }
+  async function mungTu(an, p) {
     drawTiles(); $("board").style.setProperty("--pc", p.color);
     // Trong lúc ăn mừng vẫn hiện người vừa chơi; giá chữ mới bốc thêm (che lại nếu đang chơi chuyền máy).
     if (isHuman(p) && G.cfg.hide && humans() >= 2) revealed = false;
@@ -443,11 +462,6 @@
     if (isHuman(p)) { const w = an.main.text.toLowerCase(); maiCa("dung", window.VOCAB[w] ? w : ""); }
     addLog(G.history[G.history.length - 1]);
     await countScore(G.players.indexOf(p), p);
-    save();
-    await sleep(P.fast ? 850 : 1700);
-    busy = false;
-    if (end) return results();
-    beginTurn();
   }
   async function doPass(timeout) {
     if (busy) return;
@@ -486,10 +500,10 @@
   // Máy chơi.
   async function runBot() {
     busy = true; updateActions();
-    const p = cur();
+    const p = cur(), v = van;
     $("turnSub").textContent = "Đang nghĩ…";
     await sleep(P.fast ? 350 : 750);
-    if (G.over || cur() !== p) return;
+    if (v !== van) return;
     let mv = null;
     try { mv = window.AI.choose(G, p); } catch (e) { console.error(e); }
     if (mv) {
@@ -499,9 +513,11 @@
         pending.push(t);
         drawTiles(); drawRack(); FX.sfx("place");
         await sleep(P.fast ? 120 : 260);
+        if (v !== van) return;
       }
       preview();
       await sleep(P.fast ? 200 : 450);
+      if (v !== van) return;
       busy = false;
       return doPlay();
     }
@@ -664,18 +680,29 @@
     return { r: +cell.dataset.r, c: +cell.dataset.c, el: cell };
   }
   function canAct() { return G && !busy && isHuman(cur()) && revealed && $("modal").classList.contains("hide"); }
+  // Bỏ cú kéo dở (hệ thống ngắt, chạm ngón thứ hai, hết lượt): quân về chỗ cũ.
+  function huyKeo() {
+    if (!drag) return;
+    if (drag.ghost) drag.ghost.remove();
+    drag.el.style.opacity = "";
+    drag = null; dragging = false;
+    document.querySelectorAll(".cell.drop").forEach(x => x.classList.remove("drop"));
+  }
+  document.addEventListener("pointercancel", e => { if (drag && e.pointerId === drag.pid) huyKeo(); });
   document.addEventListener("pointerdown", e => {
+    if (drag) { if (e.pointerId !== drag.pid) return; huyKeo(); }
     if (!canAct() || e.button > 0) return;
     const rt = e.target.closest(".rtile");
     const bt = e.target.closest(".tile.pend");
-    if (rt && !rt.classList.contains("back")) drag = { kind: "rack", id: +rt.dataset.id, el: rt, x: e.clientX, y: e.clientY };
+    if (rt && !rt.classList.contains("back")) drag = { kind: "rack", id: +rt.dataset.id, el: rt, x: e.clientX, y: e.clientY, pid: e.pointerId };
     else if (bt && !swapMode) {
       const cell = bt.closest(".cell"), p = pendAt(+cell.dataset.r, +cell.dataset.c);
-      if (p) drag = { kind: "board", id: p.id, el: bt, x: e.clientX, y: e.clientY, from: p };
+      if (p) drag = { kind: "board", id: p.id, el: bt, x: e.clientX, y: e.clientY, from: p, pid: e.pointerId };
     }
   });
   document.addEventListener("pointermove", e => {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (!canAct()) { huyKeo(); return; }
     if (!dragging) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7 || swapMode) return;
       dragging = true;
@@ -694,7 +721,8 @@
     if (c && !G.grid[c.r][c.c] && !pendAt(c.r, c.c)) c.el.classList.add("drop");
   });
   document.addEventListener("pointerup", e => {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (!canAct()) { huyKeo(); return; }
     const d = drag; drag = null;
     document.querySelectorAll(".cell.drop").forEach(x => x.classList.remove("drop"));
     if (!dragging) { tapOn(d); return; }
@@ -790,21 +818,23 @@
 
   // ---------- Gợi ý ----------
   async function doHint() {
-    const p = cur();
-    if (!canAct() || p.hints === 0) return;
+    if (!canAct() || cur().hints === 0) return;
+    const p = cur(), v = van;
     busy = true; updateActions();
     $("handName").textContent = "Đang tìm từ…"; $("handName").className = "";
     await sleep(60);
+    if (v !== van) return;
     let h = null;
     try { h = window.AI.hint(G, p); } catch (e) { console.error(e); }
-    busy = false;
-    if (!h) { toast("Không tìm được từ nào. Thử đổi chữ nhé!"); preview(); updateActions(); return; }
+    if (!h) { busy = false; toast("Không tìm được từ nào. Thử đổi chữ nhé!"); preview(); drawSide(); return; }
     if (p.hints > 0) p.hints--;
     pending = []; swapMode = false; cursor = null;
     for (const t of h.tiles) {
       pending.push(t); drawTiles(); drawRack(); FX.sfx("place");
       await sleep(140);
+      if (v !== van) return;
     }
+    busy = false;
     preview(); drawSide();
     toast(`Gợi ý: ${h.word} (${h.score} điểm) — bấm CHƠI TỪ để đánh`, true, 3000);
     save();
@@ -882,8 +912,8 @@
     $("mFast").onclick = () => { P.fast = !P.fast; savePrefs(); menu(); };
     $("mBack").onclick = closeModal;
     $("mRules").onclick = () => showRules(menu);
-    $("mHome").onclick = () => { closeModal(); save(); stopTimer(); G = null; titleScreen(); };
-    $("mQuit").onclick = () => { try { localStorage.removeItem("wf.save"); } catch (e) { } closeModal(); stopTimer(); G = null; titleScreen(); };
+    $("mHome").onclick = () => { closeModal(); save(); stopTimer(); van++; G = null; titleScreen(); };
+    $("mQuit").onclick = () => { try { localStorage.removeItem("wf.save"); } catch (e) { } closeModal(); stopTimer(); van++; G = null; titleScreen(); };
   }
 
   // ---------- Nút ----------

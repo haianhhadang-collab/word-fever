@@ -232,6 +232,7 @@
   if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
   FX.say = function (word) {
     if (!FX.speak) return;
+    if (window.VoiceFile && VoiceFile.play(word, function () { FX.say(word); })) { FX.duck(1500); return; }
     // Trong APK: đọc bằng TextToSpeech của Android (WebView không có speechSynthesis)
     if (window.AndroidTTS && AndroidTTS.speak) { try { FX.duck(1500); AndroidTTS.speak(word.toLowerCase(), "en-US", 0.85); } catch (e) { } return; }
     if (!window.speechSynthesis) return;
