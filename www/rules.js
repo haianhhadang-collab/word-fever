@@ -34,7 +34,7 @@
     if (!placements.length) { res.error = ""; return res; }
     const at = new Map();
     for (const p of placements) {
-      if (p.r < 0 || p.c < 0 || p.r >= H || p.c >= W || !mask[p.r][p.c] || grid[p.r][p.c]) { res.error = "Ô này không đặt được"; return res; }
+      if (p.r < 0 || p.c < 0 || p.r >= H || p.c >= W || !mask[p.r][p.c] || grid[p.r][p.c]) { res.error = T("Ô này không đặt được"); return res; }
       at.set(p.r * W + p.c, p);
     }
     const letter = (r, c) => {
@@ -49,17 +49,17 @@
       dir = (letter(p.r, p.c - 1) || letter(p.r, p.c + 1)) ? "H" : (letter(p.r - 1, p.c) || letter(p.r + 1, p.c)) ? "V" : "H";
     } else if (rows.size === 1) dir = "H";
     else if (cols.size === 1) dir = "V";
-    else { res.error = "Đặt chữ trên cùng một hàng hoặc một cột"; return res; }
+    else { res.error = T("Đặt chữ trên cùng một hàng hoặc một cột"); return res; }
     const [dr, dc] = dir === "H" ? [0, 1] : [1, 0];
     // Các ô từ chữ đầu đến chữ cuối phải liền nhau.
     const sorted = placements.slice().sort((a, b) => (a.r - b.r) || (a.c - b.c));
     const a = sorted[0], z = sorted[sorted.length - 1];
     for (let r = a.r, c = a.c; r !== z.r + dr || c !== z.c + dc; r += dr, c += dc) {
-      if (!letter(r, c)) { res.error = "Các chữ phải liền nhau, không để ô trống ở giữa"; return res; }
+      if (!letter(r, c)) { res.error = T("Các chữ phải liền nhau, không để ô trống ở giữa"); return res; }
     }
     const first = isEmptyBoard(st);
     if (first) {
-      if (!at.has(board.start[0] * W + board.start[1])) { res.error = "Từ đầu tiên phải đi qua ô ★"; return res; }
+      if (!at.has(board.start[0] * W + board.start[1])) { res.error = T("Từ đầu tiên phải đi qua ô ★"); return res; }
     }
     // Đọc một từ theo hướng (rr, cc) đi qua ô (r, c).
     const readWord = (r, c, rr, cc) => {
@@ -75,10 +75,10 @@
       const cw = readWord(p.r, p.c, dc, dr);
       if (cw.length >= 2) words.push({ cells: cw, main: false });
     }
-    if (!words.length) { res.error = first ? "Từ cần ít nhất 2 chữ" : "Chữ phải nối với chữ đã có trên bàn"; return res; }
+    if (!words.length) { res.error = T(first ? "Từ cần ít nhất 2 chữ" : "Chữ phải nối với chữ đã có trên bàn"); return res; }
     if (!first) {
       const touches = words.some(w => w.cells.some(x => !x.isNew));
-      if (!touches) { res.error = "Từ phải nối với chữ đã có trên bàn"; return res; }
+      if (!touches) { res.error = T("Từ phải nối với chữ đã có trên bàn"); return res; }
     }
     if (!words[0].main) words[0].main = true; // một chữ đặt dọc: từ dọc là từ chính
     // Tính điểm.
@@ -103,7 +103,7 @@
     res.bingo = placements.length >= RACK ? BINGO : 0;
     res.total = total + res.bingo;
     const bad = words.filter(w => !w.valid);
-    if (bad.length) { res.error = bad.map(w => "“" + w.text + "”").join(", ") + (bad.length > 1 ? " không có" : " không có") + " trong từ điển"; res.bad = bad.map(w => w.text); return res; }
+    if (bad.length) { res.error = T("{0} không có trong từ điển", bad.map(w => "“" + w.text + "”").join(", ")); res.bad = bad.map(w => w.text); return res; }
     res.ok = true;
     return res;
   }
@@ -130,6 +130,9 @@
     st.scoreless++;
     return endTurn(st);
   }
+  // Đổi được khi mọi quân đều có trong giá của người đang chơi và túi còn đủ chữ.
+  const canSwap = (st, ids) => ids.length > 0 && ids.length <= st.bag.length && new Set(ids).size === ids.length &&
+    ids.every(id => st.players[st.turn].rack.some(t => t.id === id));
   function swap(st, ids) {
     const p = st.players[st.turn];
     if (!ids.length || st.bag.length < ids.length) return false;
@@ -165,5 +168,5 @@
     return st.result;
   }
 
-  window.RULES = { RACK, BINGO, PREM, newGame, analyze, commitPlay, pass, swap, isEmptyBoard, rng };
+  window.RULES = { RACK, BINGO, PREM, newGame, analyze, commitPlay, pass, swap, canSwap, isEmptyBoard, rng };
 })();

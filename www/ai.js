@@ -164,6 +164,15 @@
     return out;
   }
 
+  // Ưu tiên nước mà mọi từ tạo ra đều có nghĩa tiếng Việt, để cuối ván tra được.
+  const nhoDich = new Map();
+  function dich(w) {
+    if (!window.TRA || !window.TRA.xong()) return true;
+    if (!nhoDich.has(w)) nhoDich.set(w, !!window.TRA.tra(w));
+    return nhoDich.get(w);
+  }
+  const coNghia = m => m.an.words.every(w => dich(w.text));
+
   // Gắn quân trong giá vào từng ô của nước đi.
   function bindTiles(m, rack) {
     const pool = rack.slice();
@@ -176,8 +185,9 @@
 
   function choose(st, player) {
     const rack = player.rack;
-    const all = scored(st, rack, st.cfg);
+    let all = scored(st, rack, st.cfg);
     if (!all.length) return null;
+    if (player.type !== "bot3") { const co = all.filter(coNghia); if (co.length) all = co; }
     let pick;
     if (player.type === "bot3") {
       for (const m of all) {
@@ -187,7 +197,7 @@
         m.value = m.score + (st.bag.length > 0 ? leaveValue(rest) : 0);
       }
       all.sort((a, b) => b.value - a.value);
-      pick = all[0];
+      pick = all.find(m => m.value >= all[0].value - 8 && coNghia(m)) || all[0];
     } else {
       // Máy dễ: nước điểm vừa phải, từ ngắn, ưu tiên từ quen thuộc. Máy vừa: nhóm điểm cao nhưng không phải cao nhất.
       const mid = player.type === "bot2";
@@ -205,8 +215,9 @@
   }
 
   function hint(st, player) {
-    const all = scored(st, player.rack, st.cfg);
+    let all = scored(st, player.rack, st.cfg);
     if (!all.length) return null;
+    const co = all.filter(coNghia); if (co.length) all = co;
     all.sort((a, b) => b.score - a.score);
     // Gợi ý cho trẻ: ưu tiên từ trong bộ từ vựng, rồi tới từ quen, miễn điểm không kém quá xa nước tốt nhất.
     const best = all[0].score;

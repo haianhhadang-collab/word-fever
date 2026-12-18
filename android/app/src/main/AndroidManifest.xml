@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Game chạy offline hoàn toàn nên không xin quyền nào -->
+    <!-- Chỉ cần mạng cho chế độ chơi nhiều máy; các chế độ khác chạy offline -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <queries>
         <intent>

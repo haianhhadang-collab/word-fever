@@ -22,19 +22,36 @@
     <div class="title-btns">
       <button class="b big blue" id="tNew">CHƠI</button>
       <button class="b big orange hide" id="tCont">TIẾP TỤC</button>
+      <button class="b big orange" id="tNet">CHƠI NHIỀU MÁY</button>
       <button class="b big red" id="tRules">LUẬT CHƠI</button>
       <button class="b big green" id="tSound">ÂM THANH</button>
+      <button class="b big grey" id="tLang">NGÔN NGỮ: TIẾNG VIỆT</button>
     </div>
-    <div class="ver">v1.2</div>
+    <div class="ver">v1.3</div>
+  </section>
+
+  <!-- Chơi nhiều máy: tạo phòng hoặc vào phòng bằng mã số -->
+  <section id="scrNet" class="screen">
+    <div class="panel net">
+      <div class="ptitle blue">CHƠI NHIỀU MÁY</div>
+      <p class="net-info">Mỗi người một máy, cần có mạng. Một người tạo phòng, chọn bản đồ rồi đọc mã cho các bạn.</p>
+      <div class="net-me"><button id="nAv" class="av">🦊</button><input id="nName" maxlength="12" autocomplete="off" data-ph="Tên của bạn"></div>
+      <button class="b big blue" id="nHost">TẠO PHÒNG</button>
+      <div class="net-or">hoặc vào phòng của bạn bè</div>
+      <div class="net-join"><input id="nCode" inputmode="numeric" maxlength="6" autocomplete="off" data-ph="Mã phòng"><button class="b big green" id="nJoin">VÀO PHÒNG</button></div>
+      <div id="nStatus"></div>
+      <button class="b orange" id="nBack">◀ QUAY LẠI</button>
+    </div>
   </section>
 
   <!-- Thiết lập ván -->
   <section id="scrSetup" class="screen">
     <div class="panel setup">
       <div class="setup-col">
-        <div class="ptitle red">NGƯỜI CHƠI</div>
+        <div class="ptitle red" id="seatTitle">NGƯỜI CHƠI</div>
+        <div id="roomCode" class="hide"></div>
         <div id="seats"></div>
-        <div class="ptitle blue">TÙY CHỌN</div>
+        <div class="ptitle blue" id="optTitle">TÙY CHỌN</div>
         <div id="opts"></div>
       </div>
       <div class="setup-col">
@@ -51,6 +68,7 @@
       </div>
       <div class="setup-foot">
         <button class="b orange" id="sBack">◀ QUAY LẠI</button>
+        <span id="sWait" class="hide">Chờ chủ phòng bắt đầu…</span>
         <button class="b big blue" id="sStart">BẮT ĐẦU</button>
       </div>
     </div>
@@ -104,20 +122,25 @@
 
 <!-- Lớp phủ -->
 <div id="toast"></div>
+<div id="noiLai" class="hide"></div>
 <div id="banner"><div class="ban-tag"></div><div class="ban-word"></div><div class="ban-mean"></div><div class="ban-score"></div></div>
 <div id="modal" class="hide"><div class="panel modal-panel"><div id="modalBody"></div></div></div>
 <canvas id="fx"></canvas>
 <div class="crt"></div>
 
 <script src="voice-file.js"></script>
+<script src="lang.js"></script>
 <script src="compat.js"></script>
 <script src="boards.js"></script>
 <script src="dict.js"></script>
 <script src="vocab.js"></script>
 <script src="lexicon.js"></script>
+<script src="tra.js"></script>
 <script src="rules.js"></script>
 <script src="ai.js"></script>
 <script src="fx.js"></script>
+<script src="lib/peerjs.min.js"></script>
+<script src="net.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
